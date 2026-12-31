@@ -268,13 +268,14 @@
       var lv = LEVELS[state.level] || LEVELS.beginner;
       var nl = nextLesson(state.level);
       var dc = doneCount(state.level), tl = trackLessons(state.level).length;
+      var allDone = !!(nl && state.lessons[nl.id]);
       out += '<div class="card hero">' +
         '<div class="meta"><span class="pill">مستواك: ' + lv.name + '</span></div>' +
-        '<h1>' + (nl && !state.lessons[nl.id] ? 'درس النهارده: ' + esc(nl.title) : 'خلصت دروس المستوى ده 🎉') + '</h1>' +
-        '<p class="muted">' + (nl ? esc(nl.goal) : 'تقدر تراجع، أو تطلع للمستوى اللي بعده.') + '</p>' +
+        '<h1>' + (allDone ? 'خلصت دروس المستوى ده' : 'درس النهارده: ' + esc(nl ? nl.title : '')) + '</h1>' +
+        '<p class="muted">' + (allDone ? 'تقدر تراجع أي درس من تحت، أو تطلع للمستوى اللي بعده.' : esc(nl ? nl.goal : '')) + '</p>' +
         '<div class="progress-top"><div class="bar"><i style="width:' + Math.round(dc / tl * 100) + '%"></i></div>' +
-        '<span>' + dc + ' من ' + tl + '</span></div>' +
-        (nl ? '<button class="btn btn-primary" data-act="go" data-to="#/lesson/' + nl.id + '">' + (state.lessons[nl.id] ? 'راجع الدرس' : 'ابدأ الدرس') + '</button>' : '') +
+        '<span>' + num(dc + ' / ' + tl) + '</span></div>' +
+        (nl ? '<button class="btn btn-primary" data-act="go" data-to="#/lesson/' + nl.id + '">' + (allDone ? 'راجع آخر درس' : 'ابدأ الدرس') + '</button>' : '') +
         '</div>';
     }
 
