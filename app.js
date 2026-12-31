@@ -79,6 +79,20 @@
     return (latin && !arabic) ? ' dir="ltr" class="en-only"' : '';
   }
   function num(t) { return '<span dir="ltr">' + t + '</span>'; }
+  /* display order for a question's options: the correct one lands anywhere */
+  function shuffledOrder(n) {
+    var a = [], i, j, t;
+    for (i = 0; i < n; i++) a.push(i);
+    for (i = n - 1; i > 0; i--) {
+      j = Math.floor(Math.random() * (i + 1));
+      t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function orderFor(store, key, n) {
+    if (!store[key]) store[key] = shuffledOrder(n);
+    return store[key];
+  }
   function byId(id) {
     for (var i = 0; i < LESSONS.length; i++) if (LESSONS[i].id === id) return LESSONS[i];
     return null;
@@ -314,7 +328,7 @@
 
   /* ---------- placement test ---------- */
   function viewTest() {
-    if (!run || run.kind !== 'test') run = { kind: 'test', i: 0, answers: [], picked: null };
+    if (!run || run.kind !== 'test') run = { kind: 'test', i: 0, answers: [], picked: null, orders: {} };
     var i = run.i;
     if (i >= PLACEMENT.length) return testResult();
     var q = PLACEMENT[i];
@@ -325,7 +339,9 @@
       '<p class="muted small">اختَر المعنى أو الكلمة الصح. مش لازم تعرف كل حاجة، ده بس لمعرفة نقطة البداية.</p>' +
       '<div class="q"' + dirAttr(q.q) + '>' + fmt(q.q) + '</div>' +
       '<div class="opts">';
-    q.options.forEach(function (op, idx) {
+    var order = orderFor(run.orders, 'p' + i, q.options.length);
+    order.forEach(function (idx) {
+      var op = q.options[idx];
       var cls = 'opt' + (run.picked === idx ? (idx === q.answer ? ' correct' : ' wrong') : (run.picked !== null && idx === q.answer ? ' correct' : ''));
       var ltr = /[a-zA-Z]/.test(op) ? ' ltr' : '';
       out += '<button class="' + cls + ltr + '" data-act="test-answer" data-i="' + idx + '"' + (run.picked !== null ? ' disabled' : '') + '>' + esc(op) + '</button>';
@@ -357,7 +373,7 @@
   function viewLesson(id) {
     var lesson = byId(id);
     if (!lesson) return '<div class="wrap"><div class="card"><p>الدرس مش موجود.</p></div></div>';
-    if (!run || run.kind !== 'lesson' || run.id !== id) run = { kind: 'lesson', id: id, step: 0, qi: 0, right: 0, picked: null };
+    if (!run || run.kind !== 'lesson' || run.id !== id) run = { kind: 'lesson', id: id, step: 0, qi: 0, right: 0, picked: null, orders: {} };
 
     var head = '<div class="lesson-head">' +
       '<div class="meta"><span class="pill">' + LEVELS[lesson.level].name + '</span><span class="chip">' + esc(lesson.situation) + '</span></div>' +
@@ -400,7 +416,9 @@
     var total = lesson.check.length;
     var out = '<div class="progress-top"><div class="bar"><i style="width:' + Math.round(run.qi / total * 100) + '%"></i></div><span>' + num((run.qi + 1) + ' / ' + total) + '</span></div>' +
       '<div class="card"><div class="q"' + dirAttr(q.q) + '>' + fmt(q.q) + '</div><div class="opts">';
-    q.options.forEach(function (op, idx) {
+    var order = orderFor(run.orders, 'c' + run.qi, q.options.length);
+    order.forEach(function (idx) {
+      var op = q.options[idx];
       var cls = 'opt';
       if (run.picked !== null) {
         if (idx === q.answer) cls += ' correct';
