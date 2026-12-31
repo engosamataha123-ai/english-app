@@ -1,5 +1,5 @@
 /* إنجليزي كل يوم — service worker: كل حاجة تتخزن على أول زيارة */
-var CACHE = 'eng-v1';
+var CACHE = 'eng-v2';
 var ASSETS = [
   './',
   './index.html',
