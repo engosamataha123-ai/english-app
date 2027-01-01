@@ -89,6 +89,10 @@
     }
     return a;
   }
+  function isRight(q, idx) {
+    if (idx === q.answer) return true;
+    return !!(q.accept && q.accept.indexOf(idx) >= 0);
+  }
   function orderFor(store, key, n) {
     if (!store[key]) store[key] = shuffledOrder(n);
     return store[key];
@@ -213,6 +217,12 @@
     state.streak.count = (state.streak.last === y) ? (state.streak.count + 1) : 1;
     state.streak.last = today;
   }
+  function streakNow() {
+    if (!state.streak.last) return 0;
+    var today = dayKey(Date.now()), y = dayKey(Date.now() - DAY);
+    if (state.streak.last === today || state.streak.last === y) return state.streak.count;
+    return 0; /* a day was missed: the run is over */
+  }
   function addToReview(lesson) {
     var now = Date.now();
     lesson.words.forEach(function (w) {
@@ -249,8 +259,9 @@
     var back = r.name !== 'home'
       ? '<button class="icon-btn" data-act="back" aria-label="رجوع">' + icon('back') + '</button>'
       : '';
-    var streak = state.streak.count
-      ? '<span class="pill" title="أيام متواصلة">' + icon('flame', 15) + ' ' + state.streak.count + '</span>'
+    var streakDays = streakNow();
+    var streak = streakDays
+      ? '<span class="pill" title="أيام متواصلة">' + icon('flame', 15) + ' ' + streakDays + '</span>'
       : '';
     var themeIcon = resolvedTheme() === 'dark' ? icon('sun') : icon('moon');
     return '' +
@@ -286,7 +297,7 @@
       out += '<div class="card hero">' +
         '<div class="meta"><span class="pill">مستواك: ' + lv.name + '</span></div>' +
         '<h1>' + (allDone ? 'خلصت دروس المستوى ده' : 'درس النهارده: ' + esc(nl ? nl.title : '')) + '</h1>' +
-        '<p class="muted">' + (allDone ? 'تقدر تراجع أي درس من تحت، أو تطلع للمستوى اللي بعده.' : esc(nl ? nl.goal : '')) + '</p>' +
+        '<p class="muted">' + (allDone ? 'تقدر تراجع أي درس من تحت، أو تبدأ دروس المستوى اللي بعده من القائمة.' : esc(nl ? nl.goal : '')) + '</p>' +
         '<div class="progress-top"><div class="bar"><i style="width:' + Math.round(dc / tl * 100) + '%"></i></div>' +
         '<span>' + num(dc + ' / ' + tl) + '</span></div>' +
         (nl ? '<button class="btn btn-primary" data-act="go" data-to="#/lesson/' + nl.id + '">' + (allDone ? 'راجع آخر درس' : 'ابدأ الدرس') + '</button>' : '') +
@@ -296,7 +307,7 @@
     out += '<div class="stat-row">' +
       '<div class="stat"><b>' + done + '</b><span>درس مكتمل</span></div>' +
       '<div class="stat"><b>' + due + '</b><span>كلمة للمراجعة</span></div>' +
-      '<div class="stat"><b>' + state.streak.count + '</b><span>يوم متواصل</span></div>' +
+      '<div class="stat"><b>' + streakNow() + '</b><span>يوم متواصل</span></div>' +
       '</div>';
 
     out += '<div class="card">' +
@@ -351,7 +362,7 @@
   }
 
   function testResult() {
-    var score = run.answers.filter(function (a, i) { return a === PLACEMENT[i].answer; }).length;
+    var score = run.answers.filter(function (a, i) { return isRight(PLACEMENT[i], a); }).length;
     var level = score <= 4 ? 'beginner' : (score <= 7 ? 'intermediate' : 'advanced');
     var lv = LEVELS[level];
     state.placed = true;
@@ -364,7 +375,7 @@
       '<div class="result-big">' + num(score + ' / ' + PLACEMENT.length) + '</div>' +
       '<h1>مستواك: ' + lv.name + '</h1>' +
       '<p class="muted">' + lv.note + '</p>' +
-      '<p class="muted small">تقدر تغيّر مستواك في أي وقت من الإعدادات.</p>' +
+      '<p class="muted small">تقدر تعيد الاختبار من الإعدادات في أي وقت.</p>' +
       '<button class="btn btn-primary" data-act="finish-test">ابدأ التعلّم</button>' +
       '</div></div>';
   }
@@ -421,7 +432,7 @@
       var op = q.options[idx];
       var cls = 'opt';
       if (run.picked !== null) {
-        if (idx === q.answer) cls += ' correct';
+        if (isRight(q, idx)) cls += ' correct';
         else if (idx === run.picked) cls += ' wrong';
       }
       var ltr = /[a-zA-Z]/.test(op) && !/[\u0600-\u06FF]/.test(op) ? ' ltr' : '';
@@ -429,7 +440,7 @@
     });
     out += '</div>';
     if (run.picked !== null) {
-      var ok = run.picked === q.answer;
+      var ok = isRight(q, run.picked);
       out += '<div class="feedback ' + (ok ? 'ok' : 'no') + '">' + (ok ? 'صح ✓' : 'الاختيار الصح: ' + esc(q.options[q.answer])) + '</div>' +
         '<button class="btn btn-primary" style="margin-top:12px" data-act="check-next">' + (run.qi + 1 < total ? 'السؤال اللي بعده' : 'خلص الدرس') + '</button>';
     }
@@ -439,8 +450,19 @@
 
   function lessonResult(lesson) {
     var total = lesson.check.length;
-    var pct = Math.round(run.right / total * 100);
-    var msg = run.right === total ? 'ممتاز! كل الإجابات صح.' : (run.right >= total - 1 ? 'كويس جداً، قرّب من الكمال.' : 'خلاص، الدرس اتحفظ. راجعه تاني بعدين.');
+    if (run.passed === false) {
+      return '<div class="wrap"><div class="card hero center">' +
+        '<div class="kicker">محتاج إعادة</div>' +
+        '<div class="result-big">' + num(run.right + ' / ' + total) + '</div>' +
+        '<h1>الدرس مش محسوب كامل</h1>' +
+        '<p class="muted">محتاج إجابتين صح على الأقل من ٣. الدرس مش هيتحسب، والكلمات مش هتتضاف للمراجعة لحد ما تعدّيه.</p>' +
+        '<div class="btn-row">' +
+        '<button class="btn" data-act="back">رجوع للرئيسية</button>' +
+        '<button class="btn btn-primary" data-act="retry-lesson">أعد الدرس</button>' +
+        '</div>' +
+        '</div></div>';
+    }
+    var msg = run.right === total ? 'ممتاز! كل الإجابات صح.' : 'تم الدرس. راجعه تاني بعدين عشان تثبت.';
     var next = nextLesson(lesson.level);
     var out = '<div class="wrap"><div class="card hero center">' +
       '<div class="kicker">خلص الدرس</div>' +
@@ -512,7 +534,13 @@
   }
 
   function reviewOptions(item) {
-    var pool = WORDS.filter(function (w) { return w.ar !== item.ar; });
+    var pool = WORDS.filter(function (w) {
+      /* never offer a word that means the same thing, is the same English word,
+         or comes from the same lesson as the one being asked */
+      return w.ar !== item.ar &&
+        String(w.en).toLowerCase() !== String(item.en).toLowerCase() &&
+        w.lessonId !== item.lessonId;
+    });
     var picks = [], seen = {};
     seen[item.ar] = 1;
     while (picks.length < 3 && pool.length) {
@@ -548,6 +576,7 @@
       '<div class="card">' +
       '<h2>مستواك</h2>' +
       '<p class="muted small">' + (state.placed ? 'مستواك الحالي: ' + LEVELS[state.level].name + ' (نتيجة الاختبار ' + state.placementScore + '/10)' : 'لسه معملتش اختبار المستوى.') + '</p>' +
+      '<p class="muted small">المستوى بيحدد الدرس المقترح في الرئيسية بس. كل دروس المستويات التلاتة مفتوحة من قائمة الرئيسية، وإعادة الاختبار هي الطريقة الوحيدة لتغيير المستوى.</p>' +
       '<button class="btn" data-act="go" data-to="#/test">' + (state.placed ? 'أعد اختبار المستوى' : 'اعمل اختبار المستوى') + '</button>' +
       '<button class="btn btn-ghost" style="margin-top:10px" data-act="reset">امسح التقدم كله</button>' +
       '</div>' +
@@ -615,12 +644,16 @@
     if (act === 'finish-test') { go('#/'); return; }
 
     if (act === 'lesson-next') { run.step += 1; run.qi = 0; run.picked = null; render(); return; }
+    if (act === 'retry-lesson') {
+      run = { kind: 'lesson', id: run.id, step: 0, qi: 0, right: 0, picked: null, orders: {} };
+      render(); return;
+    }
     if (act === 'check-answer') {
       if (run.picked !== null) return;
       var ci = parseInt(t.getAttribute('data-i'), 10);
       var lesson2 = byId(run.id);
       run.picked = ci;
-      if (ci === lesson2.check[run.qi].answer) run.right += 1;
+      if (isRight(lesson2.check[run.qi], ci)) run.right += 1;
       render();
       return;
     }
@@ -628,9 +661,13 @@
       var l2 = byId(run.id);
       if (run.qi + 1 < l2.check.length) { run.qi += 1; run.picked = null; render(); }
       else {
-        state.lessons[l2.id] = { at: Date.now(), right: run.right, total: l2.check.length };
-        addToReview(l2);
-        touchStreak();
+        var need = l2.check.length >= 3 ? 2 : l2.check.length;
+        run.passed = run.right >= need;
+        if (run.passed) {
+          state.lessons[l2.id] = { at: Date.now(), right: run.right, total: l2.check.length };
+          addToReview(l2);
+          touchStreak();
+        }
         save();
         run.lastLesson = l2;
         run.step = 3;

@@ -206,7 +206,7 @@ window.LESSONS = [
     tip: "«Do you have…?» تنفع في أي محل تسأل عن أي حاجة.",
     check: [
       { q: "إيه معنى «next to»؟", options: ["بجانب", "فوق", "تحت", "وراء"], answer: 0 },
-      { q: "أكمل: «Do you ___ milk?»", options: ["have", "buy", "next", "bread"], answer: 0 },
+      { q: "أكمل: «___ you have milk?»", options: ["Do", "Does", "Is", "Are"], answer: 0 },
       { q: "عايز تسأل عن الخبز، تقول إيه؟", options: ["Do you have bread?", "It's next to the milk.", "I buy bread.", "Bread is twenty."], answer: 0 }
     ]
   },
@@ -230,7 +230,7 @@ window.LESSONS = [
     tip: "مع «for» بنقول المدة: for three years. ومع «since» بنقول البداية: since 2020.",
     check: [
       { q: "إيه الفرق الصح؟", options: ["I've lived here for three years.", "I've lived here since three years.", "I live here for three years ago.", "I'm living here since three years."], answer: 0 },
-      { q: "أكمل: «I work ___ a bank.»", options: ["at", "on", "for", "in"], answer: 0 },
+      { q: "أكمل: «I've lived here ___ three years.»", options: ["for", "since", "from", "during"], answer: 0 },
       { q: "«How long have you lived here?» الرد المناسب إيه؟", options: ["For three years.", "In Cairo.", "At a bank.", "Yes, I do."], answer: 0 }
     ]
   },
@@ -275,7 +275,7 @@ window.LESSONS = [
     tip: "«around the corner» معناها قريب جداً، مش «في الكورنة» حرفياً.",
     check: [
       { q: "إيه معنى «around the corner»؟", options: ["قريب جداً", "بعيد جداً", "على اليمين", "في المحطة"], answer: 0 },
-      { q: "أكمل: «How do I ___ to the museum?»", options: ["get", "go", "take", "walk"], answer: 0 },
+      { q: "أكمل: «How do I ___ to the museum?»", options: ["get", "go", "take", "walk"], answer: 0, accept: [1] },
       { q: "عايز تسأل إذا كان المكان بعيد، تقول إيه؟", options: ["Is it far?", "Is it open?", "Is it cheap?", "Is it late?"], answer: 0 }
     ]
   },
@@ -319,7 +319,7 @@ window.LESSONS = [
     tip: "«I'm afraid» هنا مش خوف، معناها «للأسف». بتلطّف الرفض.",
     check: [
       { q: "«I'm afraid I can't make it» معناها إيه؟", options: ["للأسف مش هقدر أجي", "أنا خايف أجي", "مش عايز أجي", "هأجي متأخر"], answer: 0 },
-      { q: "أكمل: «Could we ___ it to four?»", options: ["push", "work", "make", "change"], answer: 0 },
+      { q: "أكمل: «Could we ___ it to four?»", options: ["push", "work", "make", "change"], answer: 0, accept: [3] },
       { q: "«Four works for me» معناها إيه؟", options: ["الرابعة مناسبة لي", "الرابعة شغل", "الرابعة صعبة", "الرابعة بعيدة"], answer: 0 }
     ]
   },
@@ -477,7 +477,7 @@ window.LESSONS = [
     tip: "«Would it be possible to…» أرقى صيغة طلب، تنفع في المطاعم والفنادق والشغل.",
     check: [
       { q: "إيه معنى «No harm done»؟", options: ["ولا يهمك", "ممنوع الدخول", "أنا غلطان", "خد بالك"], answer: 0 },
-      { q: "أكمل: «Would it be ___ to change my order?»", options: ["possible", "possibly", "possibility", "impossible"], answer: 0 },
+      { q: "أكمل: «Would it be ___ to change my order?» (المعنى: ممكن؟)", options: ["possible", "possibly", "possibility", "impossible"], answer: 0 },
       { q: "أرقى طريقة تطلب تعديل إيه؟", options: ["Would it be possible to change my order?", "Change my order.", "My order is wrong.", "I don't want this."], answer: 0 }
     ]
   },
@@ -499,7 +499,7 @@ window.LESSONS = [
     tip: "«had to» ماضي «have to»: اضطررت. و«That explains why…» تفسّر سبب حاجة.",
     check: [
       { q: "إيه معنى «I had to take a taxi»؟", options: ["اضطررت لآخذ تاكسي", "كان عندي تاكسي", "أخذت تاكسي قبل كده", "مش عايز تاكسي"], answer: 0 },
-      { q: "أكمل: «That ___ why you're late.»", options: ["explains", "explain", "explained", "explaining"], answer: 0 },
+      { q: "أكمل: «That ___ why you're late.»", options: ["explains", "explain", "explained", "explaining"], answer: 0, accept: [2] },
       { q: "إزاي تفسّر تأخرك لمديرك؟", options: ["The train was cancelled, so I had to take a taxi.", "I'm late because I'm late.", "The train is bad.", "I didn't want to come early."], answer: 0 }
     ]
   },
@@ -669,8 +669,8 @@ window.PLACEMENT = [
   { q: "She ___ to work by bus every day.", options: ["goes", "go", "going", "gone"], answer: 0 },
   { q: "I've lived here ___ 2019.", options: ["since", "for", "from", "at"], answer: 0 },
   { q: "إيه معنى «to borrow»؟", options: ["يستعير", "يشتري", "يبيع", "يعطي"], answer: 0 },
-  { q: "If it rains, we ___ at home.", options: ["will stay", "stay", "stayed", "staying"], answer: 0 },
-  { q: "He said he ___ finished the report.", options: ["had", "has", "have", "having"], answer: 0 },
+  { q: "If it rains, we ___ at home.", options: ["will stay", "stayed", "would stay", "staying"], answer: 0 },
+  { q: "He said he ___ finished the report the day before.", options: ["had", "has", "have", "having"], answer: 0 },
   { q: "إيه معنى «to postpone»؟", options: ["يؤجل", "يلغي", "يبدأ", "ينهي"], answer: 0 },
   { q: "The report ___ by the team last week.", options: ["was written", "wrote", "is written", "writes"], answer: 0 }
 ];
